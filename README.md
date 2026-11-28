@@ -17,7 +17,7 @@ A Claude Code plugin marketplace. Three plugins: idea-to-merged-code automation,
 Add the marketplace once, then install the plugins you want:
 
 ```
-/plugin marketplace add joshevensen/hexbyte-plugins
+/plugin marketplace add joshevensen/hexbyte
 /plugin install orc@hexbyte
 /plugin install util@hexbyte
 /plugin install ink@hexbyte
@@ -28,7 +28,7 @@ Add the marketplace once, then install the plugins you want:
 The interactive `/plugin` command isn't available in web sessions — plugins must be installed **into the cloud environment** so they load before Claude Code launches. Add them to your environment's **Setup script** (⋯ → **Update cloud environment** → **Setup script**):
 
 ```bash
-claude plugin marketplace add joshevensen/hexbyte-plugins
+claude plugin marketplace add joshevensen/hexbyte
 claude plugin install orc@hexbyte
 claude plugin install util@hexbyte
 claude plugin install ink@hexbyte
