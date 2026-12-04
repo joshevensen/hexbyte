@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
 orc mockup starter. /orc:ship copies this to .orc/mockups/{issue}/{page}.html,
-one file per page the change touches, and fills it in.
+and /orc:task-mockup to .orc/tmp/task-{id}/mockups/{page}.html, one file per
+page the change touches, and fills it in.
 
 Rules:
 - Self-contained: one file, no build step, no app server. Tailwind loads from
@@ -13,7 +14,7 @@ Rules:
 - Realistic content from the domain, never lorem ipsum.
 - Interactive: every control the change adds or alters works — tabs switch,
   modals open, forms show validation and success, menus toggle. Plain JS only.
-- Every state the issue names (empty, loading, error, partial, success) is
+- Every state the issue (or task spec) names (empty, loading, error, partial, success) is
   reachable from the State bar.
 - Mark what changed: wrap changed regions in data-changed so "Highlight
   changes" can outline them.

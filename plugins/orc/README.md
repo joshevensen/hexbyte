@@ -51,6 +51,27 @@ Requires the environment's network access to reach `github.com` **and `cli.githu
 | `/orc:idea "…"` | File an idea as one issue, without shipping it now. No questions, no research. `/orc:ship {number}` picks it up later |
 | `/orc:discuss [topic]` | Read-only mode — talk an idea through, or ask what a file, route or PR does; nothing changes until you say "green light" |
 
+### Code tasks specced in Donna
+
+For work whose spec, order and status live in [Donna](https://github.com/joshevensen/donna)
+rather than in GitHub issues. These skills read and write no issues or labels.
+
+| Skill | What it does |
+|---|---|
+| `/orc:task-mockup {id}` | Builds the task's mockup from its spec and the real code, or continues from the pages Donna already holds, and tunes it with you in chat. Nothing is committed |
+| `/orc:task-update {id}` | Sends the pages, a screenshot of every state and a note of what changed while tuning to Donna. Refused once the task is `ready` |
+
+**Setup.** Every Donna call goes through [`scripts/donna`](scripts/donna),
+which lists the endpoints and shapes in its header.
+
+- `DONNA_URL`: Donna's base URL, set as a plain environment variable. It isn't a secret.
+- **Cloud environment:** put Donna's token in the environment as a
+  **network secret** for Donna's host (sent as `Authorization: Bearer`), and
+  allow that host in the network settings. Never put the token in an
+  environment variable there: those are stored in plain text.
+- **Your own machine:** set `DONNA_TOKEN` in Claude Code's user settings. Use
+  a token limited to the `code-tasks` ability.
+
 `/util:setup` and `/util:bump` live in the [`util`](../util) plugin. Neither
 is needed to use orc.
 
