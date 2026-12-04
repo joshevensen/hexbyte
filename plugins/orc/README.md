@@ -126,7 +126,8 @@ an earlier orc works as it is: its `CLAUDE.md` sections, `.orc/decisions` and
 Templates for everything orc writes are in [`templates/`](templates): the
 [interview rules](templates/interview.md), the
 [issue](templates/issue.md) and [parent](templates/parent.md) bodies,
-[decisions](templates/decisions.md), the [mockup starter](templates/mockup.html)
+[decisions](templates/decisions.md), the shared [build and check steps](templates/build.md),
+the [mockup starter](templates/mockup.html)
 and the [PR description](templates/pr.md).
 
 ## Versioning

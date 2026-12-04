@@ -1,7 +1,7 @@
 {
   "name": "orc",
   "description": "One command from idea to merged code: a short interview, build-ready issues, mockups approved in chat, then build, risk-scaled checks and squash-merge on its own — stopping only when the scope grew or it can't make progress. Never deploys.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": {
     "name": "Josh Evensen"
   }

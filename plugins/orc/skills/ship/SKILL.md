@@ -116,7 +116,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/templates/issue.md` and
 
 For each issue, write the build-ready body: goal, behavior, scope in and out,
 checkable acceptance criteria, files likely touched, the tier with its reason
-(table in step 5), the Decisions table with what you chose while specifying,
+(table in `${CLAUDE_PLUGIN_ROOT}/templates/build.md` step 5), the Decisions table with what you chose while specifying,
 and assumptions. Run the template's own checks on it — nobody approves it.
 
 File them as the templates describe:
@@ -197,166 +197,30 @@ its Branch and write the home issue. Then, on the branch:
   `git fetch origin {sha} && git checkout {sha} -- .orc/mockups/{number}`.
   (Not when step 3 is calling this: the files are still in the working tree.)
 
-#### 4.2 Implement
+#### 4.2–4.5 Build
 
-**Light** — make the change yourself, directly. No agents.
+Follow `${CLAUDE_PLUGIN_ROOT}/templates/build.md` steps 1–4 (Implement, Tests
+that can fail, Visual check, Docs and changelog) for this child, with:
 
-**Standard and Heavy** — break the issue into tasks, each with the files it
-owns and the tasks it depends on. A real dependency is something one task
-produces that another needs (a schema, an interface), not a shared theme.
-Group them into waves: independent tasks with disjoint files run in parallel;
-tasks that depend on each other, or share a file, go in different waves. A
-small change is one task.
-
-- Invoke `implementer` once per task, a wave at a time, passing the issue
-  body, the task, its owned files, the focused verification command, any
-  mockups, and the rules in `.orc/decisions/resolved.md` that apply to the
-  task. It runs on `opus`. Use `sonnet` only for a task that is purely
-  mechanical — a rename, boilerplate, config, copying an existing pattern —
-  **and** touches none of: auth or permissions, schema or data, shared or
-  public interfaces, concurrency, money. When unsure, `opus`.
-- Invoke `test-writer` alongside the first wave, passing the issue body, the
-  repo's test locations and commands, and the test files it owns. It writes
-  the tests for the agreed behavior without seeing the implementation. Skip
-  it when every criterion is checked by a command or by observation, or the
-  repo has no test framework.
-- An implementer that stops with a question: answer it from the issue, the
-  code and the rules, record the decision, and invoke it again. If the honest
-  answer is "this needs work outside the agreed scope" or "this changes
-  behavior the engineer agreed to", that is a stop (step 8).
-
-**After each wave** (or after your own change, on Light):
-
-1. `git status --short` — only the files the wave owns changed (the
-   uncommitted test files aside).
-2. Run focused verification on what changed, leaving `test-writer`'s files
-   out until step 4.3.
-3. A failure goes back to the implementer that owns the file, with the
-   output — or fix it yourself when it's trivial. Three attempts per wave;
-   still failing is a stop (can't make progress). A command that can't run
-   here at all — a missing binary, service or secret — is not a failure:
-   record `not checked here: {command} — {why}` for the PR, and CI is what
-   checks it.
-4. Commit by explicit path (never `git add .`), `feat(#{number}): {summary}`
-   or `fix(#{number}): {summary}`, and push. Add the wave's decisions to the
-   issue's Decisions table (`${CLAUDE_PLUGIN_ROOT}/templates/decisions.md`).
-
-#### 4.3 Tests that can fail
-
-- **Run the new tests**, if any were written. For each failure, find out which side is wrong
-  before touching anything: a test that contradicts the issue gets fixed; an
-  implementation that misses the issue gets fixed (never weaken an assertion
-  to pass). Three rounds, then a stop.
-- **Red against base, where it's cheap.** When the focused run takes about a
-  minute or less: with the implementation committed and the new tests not
-  yet, put each source file the branch modified back to `origin/{base}`
-  (`git checkout origin/{base} -- {file}`), delete each it added, run the
-  new tests, then restore everything with `git checkout HEAD -- {files}` and
-  confirm `git status --short` shows only the tests. Leave tests, manifests,
-  lockfiles and `.orc/` alone. Every new test that isn't guarding existing
-  behavior must fail there, on its assertion. One that passes tests nothing:
-  rewrite or delete it. When the run is slow, or can't work against a partial
-  tree, skip this and say so in the PR.
-- **Light:** a change in behavior gets a test when the repo has a test
-  framework (a bug fix gets a regression test, run once without the fix to
-  see it fail). Docs, copy and config get none.
-- Commit the tests (`test(#{number}): {summary}`) and push.
-
-#### 4.4 Visual check (children with mockups)
-
-Run the app the way the repo documents (`CLAUDE.md`, the README, the dev
-script). With the preinstalled headless browser (Playwright's `chromium`),
-open each changed page in each state its mockup names, at desktop (1280) and
-phone (390) width, and take a screenshot; reach empty, loading and error
-states with seed data or by intercepting the page's requests. Screenshot the
-mockup file in the same states and widths. Look at each pair and compare
-structure, content and states — styling comes from the app's real components,
-so pixel differences don't count.
-
-- A mismatch: fix it (the owning implementer, or yourself) and shoot again.
-  Three rounds.
-- The page can't be made to match because the mockup can't be built as
-  drawn: stop (step 8).
-- The app can't run here (a missing service, secret or database): that is not
-  a stop. Record `not checked here: visual check — {why}` for the PR.
-
-Attach the screenshots as `${CLAUDE_PLUGIN_ROOT}/templates/pr.md` describes.
-
-#### 4.5 Docs and changelog
-
-Update docs the change makes wrong. If the repo keeps a `CHANGELOG.md`, add
-an entry in the convention the file already uses (an `Unreleased` section, or
-version headings), written for someone using the project. Commit and push.
+- **the spec** — the issue body;
+- **{number}** — the issue number;
+- **the decision record** — the issue's Decisions table, kept at
+  `.orc/tmp/{number}-body.md` and written back to the issue;
+- **stop** — step 8;
+- **{base}** — as set in step 0.
 
 ### 5. Check, scaled to risk
 
-The tier was set when the issue was filed. Check it against the real diff
-(`git diff --stat origin/{base}...HEAD`) and raise it if the change turned
-out to touch a Heavy trigger or grew; never lower it. Record a change of tier
-in the issue and the status row.
-
-| Tier | Typical change | Before the merge |
-|---|---|---|
-| **Light** | docs, copy, config, a one-line fix, a small contained change with nothing to trace | verification commands and CI |
-| **Standard** | a normal feature or bug fix | Light, plus one independent reviewer checking the diff against the agreed behavior, each finding challenged by a verifier |
-| **Heavy** | auth or permissions, payments, schema or data changes, public API or contract changes, external side effects, or more than about 400 changed lines of hand-written code | Standard, plus a four-way review, a deploy scan, mutation or coverage checks where the repo supports them, and an audit of the decision record |
-
-**Light** — nothing more here: the verification commands already ran, and CI
-runs in step 6. Go to the deploy notes below.
-
-**Standard** — write the diff where agents can read it. They get the issue
-body and this file, and nothing from the build conversation:
-
-```bash
-git diff origin/{base}...HEAD > .orc/tmp/{number}-diff.patch
-```
-
-1. Invoke `review-correctness` with the issue body and the diff path.
-2. For each BLOCKER or WARNING it raises, invoke `finding-verifier` (all in
-   parallel) with the finding, the issue body and the diff path. REFUTED is
-   dropped. CONFIRMED counts. UNCERTAIN: read the code and decide.
-3. Fix every finding that counts, in this PR — including a security problem
-   in existing code the change touches, and quality problems; nothing is
-   deferred. Re-run focused verification, commit, push, and record each one
-   as a decision row (Where: `review`). A finding with several reasonable
-   fixes: pick one. A fix that needs work outside the agreed scope, or
-   changes agreed behavior, is a stop.
-
-**Heavy** — the same, except:
-
-1. In place of the single reviewer, invoke `review-correctness`,
-   `review-security`, `review-impact` and `review-quality` in parallel, and
-   with them invoke `deploy-risk-scanner` on the same diff. Verify and fix
-   their findings as above, then run the agent that raised each fixed
-   BLOCKER once more on the new diff.
-2. **Mutation or coverage, where the repo supports it.** If `CLAUDE.md` has a
-   `## Mutation Testing` section, run its command scoped to the changed
-   source files. If a coverage tool is already set up, run the focused tests
-   with it and list the changed lines nothing executes. If either finds
-   gaps, invoke `test-writer` in `gap-fill` mode, once, with the surviving
-   mutants and uncovered lines, and run again. What is still open goes in
-   the PR under Scrutinize. Install nothing for this, and plant no breaks by
-   hand.
-3. Invoke `decision-auditor` with the issue body and the diff path. Lower
-   each row it re-rates, and add each real choice it found unrecorded.
-
-**Deploy notes.** Heavy: what `deploy-risk-scanner` returned. Light and
-Standard: look at the diff yourself for new environment variables or config
-keys, changed jobs or schedules, and one-time commands, and write the steps.
-A migration or other data change makes the issue Heavy. Deploy notes never
-block and are never a question — they go in the PR and the summary.
-
-**Then, for every tier:** write the Decisions table back to the issue, and
-do the Learning pass in `${CLAUDE_PLUGIN_ROOT}/templates/decisions.md`
-(history, and any rule a third matching choice promotes), committing
-`.orc/decisions/` with the work.
+Follow `${CLAUDE_PLUGIN_ROOT}/templates/build.md` step 5 with the same names.
+A change of tier is recorded in the issue and in the status row. Deploy notes
+go in the PR and, with a parent, in the summary comment.
 
 ### 6. Open the PR and merge
 
 **Criteria first.** Go through the issue's acceptance criteria one by one and
 run each check: the command, the named test, or the behavior observed. Skip
 only what `CLAUDE.md` makes CI-only, and what can't run here (`not checked
-here`, as above). Tick each box that holds and write the issue back. One that
+here`, as `${CLAUDE_PLUGIN_ROOT}/templates/build.md` steps 1 and 3 record it). Tick each box that holds and write the issue back. One that
 doesn't hold gets fixed; one that can't be met inside the agreed scope is a
 stop. No PR opens with an unmet criterion.
 

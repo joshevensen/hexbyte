@@ -2,6 +2,14 @@
 
 Tracks the `orc` plugin's `version` in `.claude-plugin/plugin.json`. Bump that field with every change you want installed copies to receive — Claude Code caches plugins by version, so pushing commits alone does not update anyone already on a pinned version. Follow [semver](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [2.0.1]
+
+### Changed
+- Ship's build and check steps (implement, tests, visual check, docs, risk-scaled
+  checks) moved into `templates/build.md`, so other skills can follow the same
+  steps. `/orc:ship` behaves exactly as before
+- The lint now looks for agent invocations in templates as well as skills
+
 ## [2.0.0]
 
 orc rebuilt around one command. `/orc:ship` takes an idea from a sentence to
