@@ -11,7 +11,18 @@ so the body carries neither.
 ```markdown
 <!-- orc:task {id} -->
 🚧 Building task {id}. This description is replaced when the PR is ready for review.
+
+<details><summary>Decision record — {n} decisions</summary>
+
+| # | Where | Decision | Options | Chose | Confidence | Why |
+|---|---|---|---|---|---|---|
+
+</details>
 ```
+
+The decision record is the durable copy of the run's decisions: the run
+rewrites this body whenever it gains rows, and restores from it after a lost
+session.
 
 ## Review format (step 8)
 

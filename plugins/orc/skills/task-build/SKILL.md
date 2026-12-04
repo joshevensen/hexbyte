@@ -24,7 +24,12 @@ for `${CLAUDE_PLUGIN_ROOT}/scripts/gh-rest`. Names used below:
 
 - `{id}`: the Donna task; `{run}`: the run ID its claim returned;
 - `{pr}`: the pull request's number, `{url}` its URL;
-- `{branch}`: the PR's branch; `{base}`: the repo's default branch.
+- `{branch}`: the PR's branch; `{base}`: the repo's default branch;
+- `{repository}`: the task's `owner/name`. From step 3 on, `{gh-rest}` means
+  `${CLAUDE_PLUGIN_ROOT}/scripts/gh-rest -R "{repository}"`, and every `gh`
+  call gets `-R "{repository}"` too. A `GH_REPO` in the environment, or the
+  directory a run started in, would otherwise send GitHub calls to another
+  repository.
 
 ## What holds throughout
 
@@ -60,6 +65,15 @@ for `${CLAUDE_PLUGIN_ROOT}/scripts/gh-rest`. Names used below:
 - **Scratch** goes in `.orc/tmp/`. Before writing there, make sure git
   ignores it without changing anything tracked:
   `git check-ignore -q .orc/tmp/x || echo ".orc/tmp/" >> "$(git rev-parse --git-path info/exclude)"`.
+- **API failures are bounded.** A GitHub or Donna call that fails without
+  an answer (network, rate limit, 5xx, an auth error) may be retried, three
+  times in all per run. These retries count apart from the fix budget and
+  the pending watches. After that, block, naming the call and its error.
+- **The decision record lives on the PR.** Scratch can be lost. Whenever the
+  record gains rows, rewrite the PR body (draft or review) with the record
+  in its collapsed `<details>`. When resuming (step 4) or revising (step 9),
+  restore `.orc/tmp/task-{id}-decisions.md` from that section before adding
+  to it, so earlier rows are never dropped.
 - **Public repositories:** the PR, its comments and the question are public.
   Never put a secret, a token or private data from the spec in them. Donna
   gets the full question.
@@ -106,7 +120,7 @@ start on (`git rev-parse --abbrev-ref HEAD`): it is the session's branch.
 
 ```bash
 {gh-rest} preflight
-base=$(gh api "repos/$({gh-rest} repo)" --jq .default_branch)   # {base}
+base=$(gh api "repos/{repository}" --jq .default_branch)   # {base}
 git fetch origin "$base"
 ```
 
@@ -244,7 +258,10 @@ When the spec is ambiguous about behavior or scope, a check or a budget
 can't be met, or the work needs something outside the spec's scope:
 
 1. If there's a branch: commit what exists by explicit path
-   (`wip(task {id}): blocked — {reason}`) and push. Keep the PR a draft.
+   (`wip(task {id}): blocked — {reason}`) and push. If there's a PR and it
+   isn't a draft (step 8 or a resumed PR may have marked it ready), run
+   `{gh-rest} pr-ready {pr} --undo`. A blocked PR is never left ready for
+   review.
 2. Write the question to `.orc/tmp/task-{id}-question.md` (before step 3
    found the repository: `$scratch/question.md`):
    ```markdown
@@ -276,7 +293,7 @@ can't be met, or the work needs something outside the spec's scope:
 - **8**: run it again, up to six times in all. Still pending: block. Pending
   rounds don't use the fix budget.
 - **1**: if the output shows no failing check (the API call itself failed),
-  watch again instead. Otherwise get the log (`gh run view {actions-run} --log-failed`; the Actions
+  watch again instead. Otherwise get the log (`gh run view {actions-run} -R "{repository}" --log-failed`; the Actions
   run ID is in the failing check's URL), invoke `ci-debugger` with the check
   name, the log and the diff, check its fix against the spec, apply it, run
   focused verification, commit `fix(task {id}): {what}`, check the hold,
@@ -318,7 +335,7 @@ A task handed out in `revise` means Josh has commented and said go.
 3. **Read only Josh's words.** Filter in the shell, so text from anyone else
    never reaches you:
    ```bash
-   josh=$(gh api user --jq .login)
+   josh=$(gh api user --jq .login)          # the account this run posts as
    {gh-rest} pr-comments {pr} | jq --arg j "$josh" '
      ([.[] | select(.author == $j) | .body | capture("^<!-- orc:reply (?<id>[0-9]+) -->").id // empty]) as $done
      | [.[] | select(.author == $j and (.body | startswith("<!-- orc:") | not)
@@ -349,5 +366,6 @@ A task handed out in `revise` means Josh has commented and said go.
    results). Then step 8: CI green, the body rewritten, ready,
    `{donna} --run {run} ready {id}`.
 
-Nothing to act on: say so in the body's first line under the marker, mark
-ready again, and call `ready`. Donna decides what happens next.
+Nothing to act on: say so in the body's first line under the marker, then
+go through step 8 as usual: CI green, the criteria checked, ready, `ready`.
+No comments doesn't mean the checks still pass.
