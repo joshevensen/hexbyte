@@ -12,9 +12,11 @@
 #   next                                  the next eligible task: {id,...} (exit 3 when there is none)
 #   get <id>                              one task (shape below)
 #   file-get <id> <file-id> <out-path>    one attachment's bytes, written to <out-path>
-#   files-post <id> [--page F]... [--screenshot F]... [--note F]
+#   files-post <id> [--page F]... [--screenshot F]... [--note F] [--result F]...
 #                                         send mockup pages, their screenshots and a note
-#                                         (refused, exit 5, unless the task is idea or draft)
+#                                         (refused, exit 5, unless the task is idea or draft);
+#                                         or, from a build run (--run), screenshots of what
+#                                         it built (kind result)
 #   claim <id>                            ready|revise -> building; prints {"run_id": "…", …}
 #                                         (exit 4 when already claimed or no longer eligible)
 #   pull-request <id> --number N --url U [--session-url S]
@@ -43,7 +45,9 @@
 #      "dependencies": [41], "pull_request": {"number": 7, "url": "…"} | null}
 #   files-post: multipart/form-data — "pages[]" (each page's HTML file),
 #     "screenshots[]" (PNG files named {page}--{state}--{width}.png, page and
-#     state as lowercase slugs), "note" (text).
+#     state as lowercase slugs), "note" (text), "results[]" (PNG files of the
+#     built pages, named the same way; kind result, only from the run holding
+#     the task).
 #     Sending again replaces the earlier set.
 #   claim: {"run_id": "…", "task": {task}}
 #   pull-request: JSON {"number": 7, "url": "…", "session_url": "…"}
@@ -159,13 +163,14 @@ case "$cmd" in
     args=(); count=0
     while [[ $# -gt 0 ]]; do
       case "$1" in
-        --page|--screenshot|--note)
+        --page|--screenshot|--note|--result)
           [[ -f "${2:-}" ]] || die "$1: no such file: ${2:-}"
           [[ "$2" != *'"'* && "$2" != *'\\'* ]] || die "$1: file path may not contain a quote or backslash: $2"
           case "$1" in
             --page) args+=(-F "pages[]=@\"$2\";type=text/html") ;;
             --screenshot) args+=(-F "screenshots[]=@\"$2\";type=image/png") ;;
             --note) args+=(-F "note=<\"$2\"") ;;
+            --result) args+=(-F "results[]=@\"$2\";type=image/png") ;;
           esac
           count=$((count + 1)); shift 2 ;;
         *) die "files-post: unknown argument $1" ;;

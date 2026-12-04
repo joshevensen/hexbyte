@@ -2,6 +2,29 @@
 
 Tracks the `orc` plugin's `version` in `.claude-plugin/plugin.json`. Bump that field with every change you want installed copies to receive — Claude Code caches plugins by version, so pushing commits alone does not update anyone already on a pinned version. Follow [semver](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [2.2.0]
+
+### Added
+- `/orc:task-build [id]` builds one ready Donna code task unattended, in a
+  Claude Code cloud scheduled task or by hand:
+  - It claims the task and opens a draft PR (`Task {id}: …`, with an
+    `orc:task` marker) before any code.
+  - It writes tests from the spec's acceptance criteria first, then builds and
+    checks with orc's shared build steps at the task's tier. `money` and
+    `auth` risk get Heavy checks.
+  - It gets CI green, with three fix attempts, and marks the PR ready. The PR
+    body maps every acceptance criterion to its test. It never merges.
+  - When the spec is unclear about behavior or scope, it asks one question
+    on the PR (`orc:question`), tells Donna, and stops.
+  - A `revise` run works only from Josh's own comments and updates the same
+    PR.
+  - `ui` tasks send screenshots of the built pages to Donna. The PR carries
+    no spec and no images.
+- `templates/task-pr.md`: the draft and review-format PR descriptions for
+  Donna tasks
+- `scripts/donna files-post --result` sends a build run's screenshots (kind
+  `result`)
+
 ## [2.1.0]
 
 ### Added

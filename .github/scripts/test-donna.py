@@ -157,6 +157,15 @@ with tempfile.TemporaryDirectory() as d:
     body = SEEN[0]["body"] if SEEN else b""
     case("files-post sends a file whose name has a comma or semicolon", r.returncode == 0 and b"fake" in body, f"rc={r.returncode} err={r.stderr!r}")
 
+    built = Path(d) / "settings--empty--1280.png"
+    built.write_bytes(b"\x89PNG built")
+    route("POST", "code-tasks/42/files", 201, {"sent": 1})
+    r = run("--run", "run-7f3a", "files-post", "42", "--result", str(built))
+    body = SEEN[0]["body"] if SEEN else b""
+    case("files-post --result sends results[] with the run ID",
+         r.returncode == 0 and b'name="results[]"; filename="settings--empty--1280.png"' in body
+         and SEEN[0]["headers"].get("x-orc-run") == "run-7f3a", f"rc={r.returncode} err={r.stderr!r}")
+
     r = run("files-post", "42")
     case("files-post with nothing to send exits 1 without a request", r.returncode == 1 and not SEEN)
 

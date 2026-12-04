@@ -18,7 +18,7 @@ PLUGINS_ROOT = REPO_ROOT / "plugins"
 # The skills orc must ship. Everything else it had (create, plan, build,
 # walkthru, learn, status) was replaced by `ship`. The task-* skills work on
 # code tasks specced in Donna.
-REQUIRED_SKILLS = {"ship", "idea", "discuss", "task-mockup", "task-update"}
+REQUIRED_SKILLS = {"ship", "idea", "discuss", "task-mockup", "task-update", "task-build"}
 # orc reads and writes no labels: a skill that needs one breaks in a repo that
 # never had it. gh-rest keeps its label commands; nothing in orc may call them.
 LABEL_DEPENDENCY = re.compile(

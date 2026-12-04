@@ -60,6 +60,7 @@ rather than in GitHub issues. These skills read and write no issues or labels.
 |---|---|
 | `/orc:task-mockup {id}` | Builds the task's mockup from its spec and the real code, or continues from the pages Donna already holds, and tunes it with you in chat. Nothing is committed |
 | `/orc:task-update {id}` | Sends the pages, a screenshot of every state and a note of what changed while tuning to Donna. Refused once the task is `ready` |
+| `/orc:task-build [id]` | Unattended: claims the next ready task (the id is only a hint), opens a draft PR first, writes tests from the acceptance criteria, builds and checks it at the task's tier, gets CI green and marks the PR ready. Never merges. Asks one question on the PR and stops when the spec is unclear. A `revise` run acts only on your own comments, on the same PR |
 
 **Setup.** Every Donna call goes through [`scripts/donna`](scripts/donna),
 which lists the endpoints and shapes in its header.
@@ -71,6 +72,14 @@ which lists the endpoints and shapes in its header.
   environment variable there: those are stored in plain text.
 - **Your own machine:** set `DONNA_TOKEN` in Claude Code's user settings. Use
   a token limited to the `code-tasks` ability.
+- **`/orc:task-build` as a cloud scheduled task:** one scheduled task holding
+  every repository Donna's tasks can name, on the environment above (with
+  orc and `gh` installed by its setup script, as in the install section),
+  with the prompt `/orc:task-build` and an hourly schedule. Donna fires it
+  through its API trigger with the task id as the text. Check once, by
+  hand, that a run with several repositories finds each one beside its
+  working directory, and that it can push an `orc/task-…` branch. If it
+  can't, the run falls back to its session branch.
 
 `/util:setup` and `/util:bump` live in the [`util`](../util) plugin. Neither
 is needed to use orc.
