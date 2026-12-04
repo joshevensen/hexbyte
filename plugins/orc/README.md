@@ -79,7 +79,10 @@ which lists the endpoints and shapes in its header.
   through its API trigger with the task id as the text. Check once, by
   hand, that a run with several repositories finds each one beside its
   working directory, and that it can push an `orc/task-…` branch. If it
-  can't, the run falls back to its session branch.
+  can't, a new task's run falls back to its own session branch. A revision,
+  or a resumed run, then lands on an earlier session's branch it can't push
+  to, so it blocks every time. In that environment, rerun revisions by hand
+  in a session started on the PR's branch.
 
 `/util:setup` and `/util:bump` live in the [`util`](../util) plugin. Neither
 is needed to use orc.

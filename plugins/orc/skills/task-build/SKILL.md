@@ -136,13 +136,14 @@ for one an earlier run of this task left (a crash, a stall, or a task sent
 back to `ready`):
 
 1. `pull_request` from the task, or else the open PR from
-   `{gh-rest} pr-list --limit 100` whose title starts `Task {id}: `.
+   `{gh-rest} pr-list --limit 500` whose title starts `Task {id}: `.
 2. Confirm it with `{gh-rest} pr-view {pr}`: the body's first line is
    `<!-- orc:task {id} -->`. A PR without the marker isn't this task's.
 
 **A PR exists** and its `state` is `OPEN`: check out its branch. `{branch}` is
-`head_ref`, which must be `orc/task-{id}-…` or the session's branch, and is
-quoted: `git fetch origin "{branch}" && git switch -C "{branch}" "origin/{branch}"`. Continue the build from what is
+`head_ref`, which must be `orc/task-{id}-…` or the session's branch (else
+block: never open a second PR for the task), and is quoted:
+`git fetch origin "{branch}" && git switch -C "{branch}" "origin/{branch}"`. Continue the build from what is
 committed: compare `git diff origin/{base}...HEAD` with the spec and do what
 is missing. Skip to step 5. Never force-push over it.
 
@@ -153,20 +154,25 @@ to `.orc/tmp/task-{id}-pr.md`. Then:
 ```bash
 git switch -C "orc/task-{id}-{slug}" "origin/{base}"   # {slug}: [a-z0-9-] only, from the title, at most five words
 git commit --allow-empty -m "chore: start task {id}"
+{donna} --run {run} get {id} > /dev/null                # check the hold
 git push -u origin "orc/task-{id}-{slug}"
 {gh-rest} pr-create --draft --base "{base}" --title "$(cat .orc/tmp/task-{id}-title.txt | sed 's/^/Task {id}: /')" --body-file .orc/tmp/task-{id}-pr.md   # {number,url} → {pr}, {url}
 ```
 
 - **Push refused** (an environment that only lets the session push its own
-  branch): if the session's branch isn't `{base}` and holds no open PR
-  (`{gh-rest} pr-find "{session branch}" open` prints nothing), use it
-  instead: `git switch -C "{session branch}" "origin/{base}"`, make the empty
-  commit again, and push with `--force-with-lease` after
-  `git fetch origin "{session branch}"`. Otherwise block, quoting the push
+  branch): use the session's branch instead, only if it is free. That means
+  it isn't `{base}`, it holds no open PR (`{gh-rest} pr-find "{session branch}" open`
+  prints nothing), and it has no work of its own: it isn't on origin
+  (`git ls-remote --heads origin "{session branch}"` prints nothing), or
+  `git fetch origin "{session branch}"` then
+  `git rev-list "origin/{base}..origin/{session branch}"` prints nothing. If
+  it is free, run `git switch -C "{session branch}" "origin/{base}"`, make the
+  empty commit again, and push: `git push -u` when it isn't on origin,
+  otherwise with `--force-with-lease`. Otherwise block, quoting the push
   error.
 - **`pr-create` refused** because the branch has no changes (an empty commit
-  isn't enough): write `.orc/task/{id}.md` holding the draft body's second
-  line, `git add -f` it, commit `chore: start task {id}`, push, and create
+  isn't enough): write `.orc/task/{id}.md` holding the task's title and
+  the draft body's second line, `git add -f` it, commit `chore: start task {id}`, push, and create
   the PR again. Delete the file in step 8, before marking ready.
 
 Then report the PR:
@@ -301,7 +307,7 @@ End with one line: `✅ Task {id} ready for review — {url}`.
 A task handed out in `revise` means Josh has commented and said go.
 
 1. **Find the PR**: `pull_request` from the task, or else the open PR whose
-   title starts `Task {id}: ` (`{gh-rest} pr-list --limit 100`). Confirm with
+   title starts `Task {id}: ` (`{gh-rest} pr-list --limit 500`). Confirm with
    `{gh-rest} pr-view {pr}` that the marker is on line 1 and the `state` is
    `OPEN`. No such PR: block. Never open a new one.
 2. **Check out its branch**: `{branch}` is `head_ref`, which must be
