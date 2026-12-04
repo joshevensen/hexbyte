@@ -30,6 +30,13 @@ header for `DONNA_URL` and the token).
 The pages are `.orc/tmp/task-{id}/mockups/*.html`. If there are none, say
 `No mockup for task {id} here — run /orc:task-mockup {id} first.` and stop.
 
+```bash
+git check-ignore -q .orc/tmp/x || echo ".orc/tmp/" >> "$(git rev-parse --git-path info/exclude)"
+```
+
+This keeps the scratch files out of commits, using only the clone's local
+exclude file.
+
 ### 2. Screenshot every state
 
 Each page's states are its `STATES` list. For every page, every state, and
@@ -43,10 +50,15 @@ Playwright `chromium`:
 - wait for the `#view` iframe to load. Then set its `max-width` to `none` and
   its height to its document's `scrollHeight`, so nothing is cut off;
 - screenshot the iframe element to
-  `.orc/tmp/task-{id}/screenshots/{page}-{state}-{width}.png`. `{page}` and
-  `{state}` are lowercase slugs (letters and digits, everything else
-  becomes `-`): state names come from the spec's words and can contain
-  `/` or `,`.
+  `.orc/tmp/task-{id}/screenshots/{page}--{state}--{width}.png`. `{page}`
+  and `{state}` are lowercase slugs (runs of anything but letters and digits
+  become one `-`), so the `--` separators can't occur inside one and no two
+  page/state pairs share a file name. If two states on one page slug to the
+  same name, say so and stop.
+
+Before sending, check that the number of screenshots is pages × their
+states × 2. A mismatch means one was overwritten or missed: say which and
+stop.
 
 Write the script to `.orc/tmp/task-{id}/shoot.js` and run it with `node`.
 Delete stale screenshots first, so only this run's are sent. If a page has a
@@ -81,6 +93,9 @@ One call with everything, so Donna replaces the earlier set as a whole.
   ```
 - **Exit 5** (refused, e.g. the task is already `ready`): say
   `🔴 Donna refused: {her message}` and that nothing was sent or changed. Stop.
-- **Any other exit**: say what the helper printed, in one line, and that
-  nothing was sent. The files stay in `.orc/tmp/task-{id}/`, so a retry
-  only needs the same command.
+- **Any other exit**: say what the helper printed, in one line. If the request
+  never reached Donna (`DONNA_URL` unset, a bad argument, a missing file),
+  say nothing was sent. Otherwise (a timeout, a dropped connection, a 5xx)
+  say it's **unknown** whether Donna stored the set. Sending again replaces
+  the whole set, so running the same command again is safe either way. The
+  files stay in `.orc/tmp/task-{id}/`.

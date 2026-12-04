@@ -3,7 +3,11 @@
 # in the table below and nowhere else: Donna's endpoint names are provisional,
 # so a rename is a one-line change here.
 #
-# Usage: donna <command> [args]
+# Usage: donna [--run RUN_ID] <command> [args]
+#
+#   --run RUN_ID  the run ID `claim` returned. Every call a build run makes after
+#                 its claim carries it (header X-Orc-Run); Donna answers 409 when
+#                 that run no longer holds the task.
 #
 #   next                                  the next eligible task: {id,...} (exit 3 when there is none)
 #   get <id>                              one task (shape below)
@@ -11,8 +15,8 @@
 #   files-post <id> [--page F]... [--screenshot F]... [--note F]
 #                                         send mockup pages, their screenshots and a note
 #                                         (refused, exit 5, unless the task is idea or draft)
-#   claim <id>                            ready|revise -> building (exit 4 when already claimed
-#                                         or no longer eligible)
+#   claim <id>                            ready|revise -> building; prints {"run_id": "…", …}
+#                                         (exit 4 when already claimed or no longer eligible)
 #   pull-request <id> --number N --url U [--session-url S]
 #                                         report the task's PR (idempotent)
 #   blocked <id> --question Q             building -> blocked, with the question
@@ -23,7 +27,7 @@
 #             (DONNA_URL unset, network error, 404, 5xx).
 #
 # Configuration:
-#   DONNA_URL    Donna's base URL, e.g. https://donna.example.com (not secret).
+#   DONNA_URL    Donna's base URL; the helper adds /api/v1/orc, e.g. https://donna.example.com (not secret).
 #   DONNA_TOKEN  Optional. When set, sent as "Authorization: Bearer". Use it on
 #                your own machine. In a Claude Code cloud environment leave it
 #                unset: the token is a network secret for Donna's host and the
@@ -38,15 +42,16 @@
 #      "files": [{"id": "…", "name": "settings.html", "kind": "mockup|screenshot|note"}],
 #      "dependencies": [41], "pull_request": {"number": 7, "url": "…"} | null}
 #   files-post: multipart/form-data — "pages[]" (each page's HTML file),
-#     "screenshots[]" (PNG files named {page}-{state}-{width}.png, page and state
-#     as lowercase slugs), "note" (text).
+#     "screenshots[]" (PNG files named {page}--{state}--{width}.png, page and
+#     state as lowercase slugs), "note" (text).
 #     Sending again replaces the earlier set.
+#   claim: {"run_id": "…", "task": {task}}
 #   pull-request: JSON {"number": 7, "url": "…", "session_url": "…"}
 #   blocked: JSON {"question": "…"}
 #   errors: JSON {"message": "…"}
 set -euo pipefail
 
-API_PREFIX="api/v1"
+API_PREFIX="api/v1/orc"
 # command        method  path (relative to $DONNA_URL/$API_PREFIX)
 ENDPOINTS="
 next             GET     code-tasks/next
@@ -94,6 +99,9 @@ request() {
   : >"$cfg"
   chmod 600 "$cfg"
   echo 'header = "Accept: application/json"' >>"$cfg"
+  if [[ -n "$RUN_ID" ]]; then
+    printf 'header = "X-Orc-Run: %s"\n' "$RUN_ID" >>"$cfg"
+  fi
   if [[ -n "${DONNA_TOKEN:-}" ]]; then
     printf 'header = "Authorization: Bearer %s"\n' "$DONNA_TOKEN" >>"$cfg"
   fi
@@ -122,6 +130,12 @@ request() {
     *) die "$method $path: HTTP $status: $msg" ;;
   esac
 }
+
+RUN_ID=""
+if [[ "${1:-}" == "--run" ]]; then
+  [[ "${2:-}" =~ ^[A-Za-z0-9_-]+$ ]] || die "--run needs a run ID (letters, digits, '_' or '-')"
+  RUN_ID="$2"; shift 2
+fi
 
 need_id() { [[ "${1:-}" =~ ^[0-9]+$ ]] || die "a numeric task id is required"; }
 

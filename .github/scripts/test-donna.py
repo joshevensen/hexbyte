@@ -80,7 +80,7 @@ def route(method, path, status, body=b"", ctype="application/json"):
     ROUTES.clear()
     if isinstance(body, (dict, list)):
         body = json.dumps(body).encode()
-    ROUTES[(method, "/api/v1/" + path)] = (status, body, ctype)
+    ROUTES[(method, "/api/v1/orc/" + path)] = (status, body, ctype)
 
 
 task = {"id": 42, "title": "Preset discounts", "status": "draft",
@@ -173,6 +173,15 @@ q = 'Should "archived" presets still apply?'
 r = run("blocked", "42", "--question", q)
 sent = json.loads(SEEN[0]["body"]) if SEEN else {}
 case("blocked sends the question as JSON", r.returncode == 0 and sent == {"question": q}, str(sent))
+
+# --run sends the run ID; without it, no header
+route("POST", "code-tasks/42/ready", 200, {"status": "building"})
+r = run("--run", "run-7f3a", "ready", "42")
+case("--run sends X-Orc-Run", r.returncode == 0 and SEEN and SEEN[0]["headers"].get("x-orc-run") == "run-7f3a", str(SEEN[0]["headers"] if SEEN else r.stderr))
+r = run("ready", "42")
+case("no --run sends no X-Orc-Run", r.returncode == 0 and "x-orc-run" not in SEEN[0]["headers"])
+r = run("--run", 'bad"id', "ready", "42")
+case("--run refuses an unsafe run ID without a request", r.returncode == 1 and not SEEN)
 
 # ready, and 403 -> exit 5
 route("POST", "code-tasks/42/ready", 403, {"message": "token lacks code-tasks"})

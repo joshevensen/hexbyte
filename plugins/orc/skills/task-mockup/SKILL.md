@@ -31,8 +31,13 @@ secret for Donna's host. On your own machine it is `DONNA_TOKEN`.
 
 ```bash
 mkdir -p .orc/tmp/task-{id}/mockups
+git check-ignore -q .orc/tmp/x || echo ".orc/tmp/" >> "$(git rev-parse --git-path info/exclude)"
 {donna} get {id} > .orc/tmp/task-{id}/task.json
 ```
+
+The second line keeps the scratch files out of commits even in a repo orc
+has never set up. It goes in the clone's local exclude file, so it changes
+nothing that is tracked.
 
 - If it exits non-zero, say what it printed in one line (`DONNA_URL` unset,
   task not found, Donna unreachable) and stop.
@@ -59,11 +64,12 @@ mkdir -p .orc/tmp/task-{id}/donna
 `_`, `-`, ending `.html`, not only dots). For any other name, say so and
 stop.
 
-- **No local pages yet**: copy them into `mockups/`. They are the starting
-  point. Continue from them and don't rewrite them from scratch.
-- **Local pages already in `.orc/tmp/task-{id}/mockups/`** (tuning from an
-  earlier run on this disk): compare each with Donna's copy (`cmp`). Where
-  they differ, the local page may hold tuning that was never sent. Ask once
+Donna's pages are the starting point. Continue from them and don't rewrite
+them from scratch.
+
+- **A page that isn't in `mockups/` yet**: copy Donna's copy in.
+- **A page also in `.orc/tmp/task-{id}/mockups/`** (tuning from an earlier
+  run on this disk): compare the two (`cmp`). Where they differ, the local page may hold tuning that was never sent. Ask once
   with `AskUserQuestion`. **Keep the local pages (Recommended)**: they are
   newer unless someone sent from another machine. **Use Donna's copy**:
   local changes that were never sent are lost. Keep `note.md` either way.
@@ -79,7 +85,11 @@ the app's real theme tokens and component markup, realistic content, every
 new control working, every state the spec names reachable from the State
 bar, changed regions marked. Read the real page and its components first. The
 mockup shows the page after the change, not a redesign. Set each page's
-`STATES` list to the states the spec names for that screen, in its words.
+`STATES` list to the states the spec names for that screen. Each one is a
+lowercase slug of the spec's words (`Validation error` → `validation-error`),
+unique on the page. Use the same slug in `data-state`. The template matches
+`data-state` as space-separated tokens, so a name with a space would never
+show.
 
 ### 4. Tune it with Josh
 
