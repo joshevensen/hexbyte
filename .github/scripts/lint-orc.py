@@ -414,7 +414,9 @@ def main():
     check_plugin_root_paths([p for p in orc_prose if p.name != "README.md"], ORC_ROOT)
     check_plugin_root_paths(util_skill_paths + util_agent_paths, UTIL_ROOT)
     workflow_referenced = check_workflows(workflow_paths, agent_paths)
-    check_agent_references(skill_paths, agent_paths, workflow_referenced)
+    # Shared steps a skill follows (templates/build.md) invoke agents too.
+    template_paths = sorted((ORC_ROOT / "templates").glob("*.md"))
+    check_agent_references(skill_paths + template_paths, agent_paths, workflow_referenced)
     check_skill_references()
     check_no_orphan_files()
     check_no_label_dependency([p for p in orc_prose if p.name != "README.md"])
