@@ -103,6 +103,8 @@ case("get without DONNA_TOKEN sends no Authorization", r.returncode == 0 and "au
 r = run("get", "42", token=TOKEN)
 case("get with DONNA_TOKEN sends it as Bearer", SEEN and SEEN[0]["headers"].get("authorization") == f"Bearer {TOKEN}")
 case("the token never reaches stdout or stderr", TOKEN not in r.stdout and TOKEN not in r.stderr)
+r = run("get", "42", token='bad"token')
+case("a token with a quote is refused without a request", r.returncode == 1 and not SEEN)
 
 # claim: 409 -> exit 4
 route("POST", "code-tasks/42/claim", 409, {"message": "already claimed"})
@@ -156,6 +158,27 @@ with tempfile.TemporaryDirectory() as d:
     r = run("files-post", "42", "--screenshot", str(odd))
     body = SEEN[0]["body"] if SEEN else b""
     case("files-post sends a file whose name has a comma or semicolon", r.returncode == 0 and b"fake" in body, f"rc={r.returncode} err={r.stderr!r}")
+
+    built = Path(d) / "settings--empty--1280.png"
+    built.write_bytes(b"\x89PNG built")
+    route("POST", "code-tasks/42/files", 201, {"sent": 1})
+    r = run("--run", "run-7f3a", "files-post", "42", "--result", str(built))
+    body = SEEN[0]["body"] if SEEN else b""
+    case("files-post --result sends results[] with the run ID",
+         r.returncode == 0 and b'name="results[]"; filename="settings--empty--1280.png"\r\nContent-Type: image/png' in body
+         and SEEN[0]["headers"].get("x-orc-run") == "run-7f3a", f"rc={r.returncode} err={r.stderr!r}")
+
+    r = run("files-post", "42", "--result", str(built))
+    case("files-post --result without --run is refused without a request", r.returncode == 1 and not SEEN)
+    r = run("--run", "run-7f3a", "files-post", "42", "--result", str(built), "--page", str(page))
+    case("files-post won't mix --result with mockup files", r.returncode == 1 and not SEEN)
+
+    qf = Path(d) / "question.md"
+    qf.write_text('Should `$(rm -rf ~)` presets "still" apply?\n')
+    route("POST", "code-tasks/42/blocked", 200, {"status": "blocked"})
+    r = run("--run", "run-7f3a", "blocked", "42", "--question-file", str(qf))
+    sent = json.loads(SEEN[0]["body"]) if SEEN else {}
+    case("blocked --question-file sends the text verbatim", r.returncode == 0 and sent == {"question": 'Should `$(rm -rf ~)` presets "still" apply?'}, str(sent))
 
     r = run("files-post", "42")
     case("files-post with nothing to send exits 1 without a request", r.returncode == 1 and not SEEN)
