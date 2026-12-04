@@ -110,7 +110,7 @@ r = run("claim", "42")
 case("claim conflict exits 4", r.returncode == 4 and "already claimed" in r.stderr, f"rc={r.returncode} err={r.stderr!r}")
 route("POST", "code-tasks/42/claim", 200, {"id": 42, "status": "building"})
 r = run("claim", "42")
-case("claim success exits 0", r.returncode == 0 and SEEN[0]["method"] == "POST")
+case("claim success exits 0 and sends a Content-Length", r.returncode == 0 and SEEN[0]["method"] == "POST" and SEEN[0]["headers"].get("content-length") == "0")
 
 # file-get writes the bytes
 route("GET", "code-tasks/42/files/f1", 200, b"<!doctype html><p>mockup</p>", "text/html")
@@ -124,6 +124,8 @@ with tempfile.TemporaryDirectory() as d:
     case("file-get failure exits 1 and leaves no file", r.returncode == 1 and not out2.exists(), f"rc={r.returncode}")
     r = run("file-get", "42", "../etc", str(out2))
     case("file-get refuses a file id with a slash", r.returncode == 1 and not SEEN)
+    r = run("file-get", "42", "..", str(out2))
+    case("file-get refuses a file id of only dots", r.returncode == 1 and not SEEN)
 
     # files-post: multipart with pages[], screenshots[], note
     page = Path(d) / "settings.html"
@@ -147,6 +149,13 @@ with tempfile.TemporaryDirectory() as d:
     route("POST", "code-tasks/42/files", 422, {"message": "task 42 is ready; mockups can no longer change"})
     r = run("files-post", "42", "--page", str(page))
     case("files-post refused exits 5 with Donna's message", r.returncode == 5 and "can no longer change" in r.stderr, f"rc={r.returncode} err={r.stderr!r}")
+
+    odd = Path(d) / "a,b;c.png"
+    odd.write_bytes(b"\x89PNG fake")
+    route("POST", "code-tasks/42/files", 201, {"sent": 1})
+    r = run("files-post", "42", "--screenshot", str(odd))
+    body = SEEN[0]["body"] if SEEN else b""
+    case("files-post sends a file whose name has a comma or semicolon", r.returncode == 0 and b"fake" in body, f"rc={r.returncode} err={r.stderr!r}")
 
     r = run("files-post", "42")
     case("files-post with nothing to send exits 1 without a request", r.returncode == 1 and not SEEN)

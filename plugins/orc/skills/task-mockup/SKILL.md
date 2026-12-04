@@ -36,8 +36,10 @@ mkdir -p .orc/tmp/task-{id}/mockups
 
 - If it exits non-zero, say what it printed in one line (`DONNA_URL` unset,
   task not found, Donna unreachable) and stop.
-- The task's `repository` must be the repo you are in (compare with
-  `git remote get-url origin`). If it isn't, say which repo the task belongs
+- The task's `repository` (`owner/name`) must be the repo you are in: compare
+  it with the `owner/name` at the end of `git remote get-url origin`, without
+  `.git` and ignoring letter case. Cloud sessions use a proxy URL, so compare
+  only that part. If it isn't, say which repo the task belongs
   to and stop.
 - Read the spec (`.spec`). It names the screens, and the states each one
   needs. If it names no screens, say so and stop: Josh settles the screens
@@ -49,13 +51,24 @@ If `.files` lists any entry with `kind` `mockup`, download each page before
 writing anything:
 
 ```bash
-{donna} file-get {id} {file id} .orc/tmp/task-{id}/mockups/{name}
+mkdir -p .orc/tmp/task-{id}/donna
+{donna} file-get {id} {file id} .orc/tmp/task-{id}/donna/{name}
 ```
 
-These pages are the starting point. Continue from them and don't rewrite
-them from scratch. Pages already in `.orc/tmp/task-{id}/mockups/` from earlier
-in this session are replaced by Donna's copy. If a download fails, say which
-page and stop. Starting over silently would lose earlier tuning.
+`{name}` is used only when it is a plain file name (letters, digits, `.`,
+`_`, `-`, ending `.html`, not only dots). For any other name, say so and
+stop.
+
+- **No local pages yet**: copy them into `mockups/`. They are the starting
+  point. Continue from them and don't rewrite them from scratch.
+- **Local pages already in `.orc/tmp/task-{id}/mockups/`** (tuning from an
+  earlier run on this disk): compare each with Donna's copy (`cmp`). Where
+  they differ, the local page may hold tuning that was never sent. Ask once
+  with `AskUserQuestion`. **Keep the local pages (Recommended)**: they are
+  newer unless someone sent from another machine. **Use Donna's copy**:
+  local changes that were never sent are lost. Keep `note.md` either way.
+- If a download fails, say which page and stop. Starting over silently would
+  lose earlier tuning.
 
 ### 3. Write the missing pages
 

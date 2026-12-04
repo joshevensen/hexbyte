@@ -36,11 +36,17 @@ Each page's states are its `STATES` list. For every page, every state, and
 both widths (1280 and 390), take a screenshot with the preinstalled
 Playwright `chromium`:
 
+- use a 1400 × 900 viewport, so the 1280 frame fits at its full width;
 - open the page file;
 - click the width button (`[data-w="1280"]` or `[data-w="390"]`) and the
   state's button in `#states`;
-- wait for the `#view` iframe to load, then screenshot the iframe element
-  to `.orc/tmp/task-{id}/screenshots/{page}-{state}-{width}.png`.
+- wait for the `#view` iframe to load. Then set its `max-width` to `none` and
+  its height to its document's `scrollHeight`, so nothing is cut off;
+- screenshot the iframe element to
+  `.orc/tmp/task-{id}/screenshots/{page}-{state}-{width}.png`. `{page}` and
+  `{state}` are lowercase slugs (letters and digits, everything else
+  becomes `-`): state names come from the spec's words and can contain
+  `/` or `,`.
 
 Write the script to `.orc/tmp/task-{id}/shoot.js` and run it with `node`.
 Delete stale screenshots first, so only this run's are sent. If a page has a
@@ -51,7 +57,8 @@ stop. Send nothing rather than an incomplete set.
 
 `.orc/tmp/task-{id}/note.md` holds what was decided while tuning that the
 spec doesn't say yet (a state added, copy changed). Read the spec
-(`{donna} get {id}`, `.spec`) and the pages. Make sure every such decision is
+(`{donna} get {id}`, `.spec`; if it exits non-zero, say what it printed and
+stop) and the pages. Make sure every such decision is
 in the note, one line each. Drop anything the spec already says. If nothing
 is new, the note says `Nothing new — the mockup follows the spec as written.`
 
@@ -68,7 +75,7 @@ One call with everything, so Donna replaces the earlier set as a whole.
 
 - **Exit 0**: report:
   ```
-  ✅ Task {id} — sent {p} page(s), {s} screenshot(s) and the note
+  ✅ Task {id} — sent {p} page(s) ({page}, {page}), {s} screenshot(s) and the note
   📋 {each note line | Nothing new}
   ➡️ Finish the spec with Donna.
   ```

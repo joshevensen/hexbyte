@@ -32,13 +32,14 @@
 #
 # Shapes (Donna implements these):
 #   task (next, get):
-#     {"id": 42, "title": "…", "tier": "trivial|normal|ui", "risk": "normal|money|auth",
+#     {"id": 42, "title": "…", "tier": "trivial|normal|ui|exploratory", "risk": "normal|money|auth",
 #      "status": "idea|draft|ready|building|blocked|review|revise|done|dropped",
 #      "repository": "owner/name", "spec": "markdown",
 #      "files": [{"id": "…", "name": "settings.html", "kind": "mockup|screenshot|note"}],
 #      "dependencies": [41], "pull_request": {"number": 7, "url": "…"} | null}
 #   files-post: multipart/form-data — "pages[]" (each page's HTML file),
-#     "screenshots[]" (PNG files named {page}-{state}-{width}.png), "note" (text).
+#     "screenshots[]" (PNG files named {page}-{state}-{width}.png, page and state
+#     as lowercase slugs), "note" (text).
 #     Sending again replaces the earlier set.
 #   pull-request: JSON {"number": 7, "url": "…", "session_url": "…"}
 #   blocked: JSON {"question": "…"}
@@ -70,10 +71,7 @@ command -v jq >/dev/null || die "jq is not installed"
 [[ -n "${DONNA_URL:-}" ]] || die "DONNA_URL is not set — Donna's base URL, e.g. https://donna.example.com"
 
 endpoint() {   # endpoint <command> -> "METHOD path"
-  local line
-  line=$(awk -v c="$1" '$1 == c { print $2, $3 }' <<<"$ENDPOINTS")
-  [[ -n "$line" ]] || die "no endpoint for '$1'"
-  echo "$line"
+  awk -v c="$1" '$1 == c { print $2, $3 }' <<<"$ENDPOINTS"
 }
 
 TMP=$(mktemp -d)
@@ -85,6 +83,7 @@ request() {
   local cmd="$1" id="$2" file="$3" out="$4"; shift 4
   local method path url status body="$TMP/body"
   read -r method path <<<"$(endpoint "$cmd")"
+  [[ -n "$method" && -n "$path" ]] || die "no endpoint for '$cmd'"
   path=${path//\{id\}/$id}
   path=${path//\{file\}/$file}
   url="${DONNA_URL%/}/$API_PREFIX/$path"
@@ -99,7 +98,7 @@ request() {
     printf 'header = "Authorization: Bearer %s"\n' "$DONNA_TOKEN" >>"$cfg"
   fi
 
-  if ! status=$(curl -sS -K "$cfg" -X "$method" -o "$body" -w '%{http_code}' "$@" "$url"); then
+  if ! status=$(curl -sS --connect-timeout 15 --max-time 300 -K "$cfg" -X "$method" -o "$body" -w '%{http_code}' "$@" "$url"); then
     [[ -n "$out" ]] && rm -f "$out"
     die "$method $path: request failed"
   fi
@@ -130,13 +129,16 @@ cmd="${1:-}"; shift || true
 case "$cmd" in
   next)
     request next "" "" "" ;;
-  get|claim|ready)
+  get)
     need_id "${1:-}"
-    request "$cmd" "$1" "" "" ;;
+    request get "$1" "" "" ;;
+  claim|ready)
+    need_id "${1:-}"
+    request "$cmd" "$1" "" "" --data '' ;;
   file-get)
     need_id "${1:-}"
     [[ -n "${2:-}" && -n "${3:-}" ]] || die "usage: donna file-get <id> <file-id> <out-path>"
-    [[ "$2" =~ ^[A-Za-z0-9._-]+$ ]] || die "file id must be letters, digits, '.', '_' or '-'"
+    [[ "$2" =~ ^[A-Za-z0-9._-]+$ && ! "$2" =~ ^\.+$ ]] || die "file id must be letters, digits, '.', '_' or '-'"
     request file-get "$1" "$2" "$3" ;;
   files-post)
     need_id "${1:-}"; id="$1"; shift
@@ -145,10 +147,11 @@ case "$cmd" in
       case "$1" in
         --page|--screenshot|--note)
           [[ -f "${2:-}" ]] || die "$1: no such file: ${2:-}"
+          [[ "$2" != *'"'* && "$2" != *'\\'* ]] || die "$1: file path may not contain a quote or backslash: $2"
           case "$1" in
-            --page) args+=(-F "pages[]=@$2;type=text/html") ;;
-            --screenshot) args+=(-F "screenshots[]=@$2;type=image/png") ;;
-            --note) args+=(-F "note=<$2") ;;
+            --page) args+=(-F "pages[]=@\"$2\";type=text/html") ;;
+            --screenshot) args+=(-F "screenshots[]=@\"$2\";type=image/png") ;;
+            --note) args+=(-F "note=<\"$2\"") ;;
           esac
           count=$((count + 1)); shift 2 ;;
         *) die "files-post: unknown argument $1" ;;
