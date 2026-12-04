@@ -21,7 +21,10 @@
 #                                         (exit 4 when already claimed or no longer eligible)
 #   pull-request <id> --number N --url U [--session-url S]
 #                                         report the task's PR (idempotent)
-#   blocked <id> --question Q             building -> blocked, with the question
+#   blocked <id> (--question Q | --question-file F)
+#                                         building -> blocked, with the question (prefer the
+#                                         file: text from a spec or a comment never goes
+#                                         through shell quoting)
 #   ready <id>                            report that the PR is ready and CI is green
 #
 # Exit codes: 0 ok (JSON on stdout) · 3 nothing to do (204) · 4 conflict (409) ·
@@ -107,6 +110,7 @@ request() {
     printf 'header = "X-Orc-Run: %s"\n' "$RUN_ID" >>"$cfg"
   fi
   if [[ -n "${DONNA_TOKEN:-}" ]]; then
+    [[ "$DONNA_TOKEN" =~ ^[A-Za-z0-9|._~+/=-]+$ ]] || die "DONNA_TOKEN has characters a token can't have"
     printf 'header = "Authorization: Bearer %s"\n' "$DONNA_TOKEN" >>"$cfg"
   fi
 
@@ -177,6 +181,11 @@ case "$cmd" in
       esac
     done
     [[ $count -gt 0 ]] || die "files-post: nothing to send"
+    results=0; for a in "${args[@]}"; do [[ "$a" == results\[\]=* ]] && results=$((results + 1)); done
+    if [[ $results -gt 0 ]]; then
+      [[ -n "$RUN_ID" ]] || die "files-post --result needs --run: only the run holding the task sends results"
+      [[ $results -eq $count ]] || die "files-post: --result can't be mixed with --page, --screenshot or --note"
+    fi
     request files-post "$id" "" "" "${args[@]}" ;;
   pull-request)
     need_id "${1:-}"; id="$1"; shift
@@ -195,8 +204,13 @@ case "$cmd" in
     request pull-request "$id" "" "" -H "Content-Type: application/json" --data-binary "@$TMP/req.json" ;;
   blocked)
     need_id "${1:-}"; id="$1"; shift
-    [[ "${1:-}" == "--question" && -n "${2:-}" ]] || die "usage: donna blocked <id> --question Q"
-    jq -n --arg q "$2" '{question: $q}' >"$TMP/req.json"
+    case "${1:-}" in
+      --question) [[ -n "${2:-}" ]] || die "usage: donna blocked <id> (--question Q | --question-file F)"
+                  jq -n --arg q "$2" '{question: $q}' >"$TMP/req.json" ;;
+      --question-file) [[ -s "${2:-}" ]] || die "--question-file: no such file, or empty: ${2:-}"
+                  jq -n --rawfile q "$2" '{question: ($q | sub("\\s+$"; ""))}' >"$TMP/req.json" ;;
+      *) die "usage: donna blocked <id> (--question Q | --question-file F)" ;;
+    esac
     request blocked "$id" "" "" -H "Content-Type: application/json" --data-binary "@$TMP/req.json" ;;
   *)
     die "unknown command '$cmd' (see: donna --help)" ;;
