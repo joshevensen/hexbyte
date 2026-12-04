@@ -2,6 +2,22 @@
 
 Tracks the `orc` plugin's `version` in `.claude-plugin/plugin.json`. Bump that field with every change you want installed copies to receive — Claude Code caches plugins by version, so pushing commits alone does not update anyone already on a pinned version. Follow [semver](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [2.1.0]
+
+### Added
+- `/orc:task-mockup {id}` builds or continues the mockup for a code task
+  specced in Donna, using the app's real theme and components, and tunes it
+  with you in chat. If Donna already holds the task's pages, it starts from
+  them. Nothing is committed
+- `/orc:task-update {id}` sends the task's mockup pages, a screenshot of every
+  state at 1280 and 390 wide, and a note of what was decided while tuning
+  back to Donna. Once the task is `ready`, Donna refuses and nothing changes
+- `scripts/donna` is the one client for Donna's code-task API. Every endpoint
+  is in one table, with clear exit codes for nothing to do, conflict and
+  refusal. Configure it with `DONNA_URL`, and with `DONNA_TOKEN` on your
+  own machine
+- `.github/scripts/test-donna.py` tests the helper against a stub server, and CI runs it
+
 ## [2.0.1]
 
 ### Changed

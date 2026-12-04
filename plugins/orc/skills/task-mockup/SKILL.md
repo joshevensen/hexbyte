@@ -1,0 +1,99 @@
+---
+name: task-mockup
+description: Make or continue the mockup for a code task specced in Donna — pull the task from Donna's API, build one interactive mockup page per screen from the spec and the real code (or pick up the pages Donna already holds), and tune them in chat until they look right. No branch, no commit. Send the result back with /orc:task-update. Invoke as /orc:task-mockup {task id}.
+model: opus
+---
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+Follow `${CLAUDE_PLUGIN_ROOT}/templates/working-style.md` for how you behave
+and how you word what you say.
+
+`task-mockup` makes the mockup for one of Donna's code tasks, here where the
+code is, so it uses the app's real theme and components. Donna owns the spec;
+this skill only reads it. The mockup lives in Donna until the build: nothing
+is committed, no branch is made, and GitHub is not touched.
+
+`{donna}` below stands for `${CLAUDE_PLUGIN_ROOT}/scripts/donna`. It reads
+Donna's base URL from `DONNA_URL`. In a cloud session the token is a network
+secret for Donna's host. On your own machine it is `DONNA_TOKEN`.
+
+## Steps
+
+### 1. The task
+
+`$ARGUMENTS` must be a task number. If it isn't, say
+`Usage: /orc:task-mockup {task id}` and stop.
+
+```bash
+mkdir -p .orc/tmp/task-{id}/mockups
+{donna} get {id} > .orc/tmp/task-{id}/task.json
+```
+
+- If it exits non-zero, say what it printed in one line (`DONNA_URL` unset,
+  task not found, Donna unreachable) and stop.
+- The task's `repository` must be the repo you are in (compare with
+  `git remote get-url origin`). If it isn't, say which repo the task belongs
+  to and stop.
+- Read the spec (`.spec`). It names the screens, and the states each one
+  needs. If it names no screens, say so and stop: Josh settles the screens
+  with Donna first.
+
+### 2. Start from Donna's copy when there is one
+
+If `.files` lists any entry with `kind` `mockup`, download each page before
+writing anything:
+
+```bash
+{donna} file-get {id} {file id} .orc/tmp/task-{id}/mockups/{name}
+```
+
+These pages are the starting point. Continue from them and don't rewrite
+them from scratch. Pages already in `.orc/tmp/task-{id}/mockups/` from earlier
+in this session are replaced by Donna's copy. If a download fails, say which
+page and stop. Starting over silently would lose earlier tuning.
+
+### 3. Write the missing pages
+
+For each screen the spec names that has no page yet, write
+`.orc/tmp/task-{id}/mockups/{page}.html` from
+`${CLAUDE_PLUGIN_ROOT}/templates/mockup.html`. Follow the rules in its header:
+the app's real theme tokens and component markup, realistic content, every
+new control working, every state the spec names reachable from the State
+bar, changed regions marked. Read the real page and its components first. The
+mockup shows the page after the change, not a redesign. Set each page's
+`STATES` list to the states the spec names for that screen, in its words.
+
+### 4. Tune it with Josh
+
+1. **Show** each page in the chat. Publish it as a private Artifact when the
+   Artifact tool is available. Otherwise send the file for inline rendering
+   (`SendUserFile` with `display: "render"`). Otherwise give its path.
+2. **Ask** per page with `AskUserQuestion`, up to four pages per call:
+   **Looks right** or **Change it**, where the free-text answer says what to
+   change. For a change, edit the same file, publish it again to the same
+   Artifact, and ask about that page again.
+3. Keep a running list in `.orc/tmp/task-{id}/note.md` of anything decided
+   while tuning that the spec doesn't say: a state added or dropped, copy
+   changed, a control moved, an edge case settled. One line each.
+   `/orc:task-update` sends it.
+
+Keep going until every page is **Looks right**. Nobody else approves these.
+If nobody is there to answer, stop where things stand and say so.
+
+### 5. Hand off
+
+One short message:
+
+```
+✅ Task {id} — {k} page(s) approved: {page}, {page}
+📋 Decided while tuning: {one line each from note.md | nothing new}
+➡️ Send them to Donna: /orc:task-update {id}
+```
+
+The files are in `.orc/tmp/task-{id}/` and aren't committed. This disk is
+temporary in a cloud session, so send them before it ends.

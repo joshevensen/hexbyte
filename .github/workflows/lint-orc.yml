@@ -5,6 +5,7 @@ on:
     paths:
       - "plugins/**"
       - ".github/scripts/lint-orc.py"
+      - ".github/scripts/test-donna.py"
       - ".github/workflows/lint-orc.yml"
   push:
     branches: [main]
@@ -19,3 +20,4 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 .github/scripts/lint-orc.py
+      - run: python3 .github/scripts/test-donna.py

@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# donna — orc's client for Donna's code-task API. Every endpoint orc calls is
+# in the table below and nowhere else: Donna's endpoint names are provisional,
+# so a rename is a one-line change here.
+#
+# Usage: donna <command> [args]
+#
+#   next                                  the next eligible task: {id,...} (exit 3 when there is none)
+#   get <id>                              one task (shape below)
+#   file-get <id> <file-id> <out-path>    one attachment's bytes, written to <out-path>
+#   files-post <id> [--page F]... [--screenshot F]... [--note F]
+#                                         send mockup pages, their screenshots and a note
+#                                         (refused, exit 5, unless the task is idea or draft)
+#   claim <id>                            ready|revise -> building (exit 4 when already claimed
+#                                         or no longer eligible)
+#   pull-request <id> --number N --url U [--session-url S]
+#                                         report the task's PR (idempotent)
+#   blocked <id> --question Q             building -> blocked, with the question
+#   ready <id>                            report that the PR is ready and CI is green
+#
+# Exit codes: 0 ok (JSON on stdout) · 3 nothing to do (204) · 4 conflict (409) ·
+#             5 refused (403, 422; Donna's message on stderr) · 1 anything else
+#             (DONNA_URL unset, network error, 404, 5xx).
+#
+# Configuration:
+#   DONNA_URL    Donna's base URL, e.g. https://donna.example.com (not secret).
+#   DONNA_TOKEN  Optional. When set, sent as "Authorization: Bearer". Use it on
+#                your own machine. In a Claude Code cloud environment leave it
+#                unset: the token is a network secret for Donna's host and the
+#                environment's proxy adds the header itself.
+#   The token is never printed and never put on a command line.
+#
+# Shapes (Donna implements these):
+#   task (next, get):
+#     {"id": 42, "title": "…", "tier": "trivial|normal|ui", "risk": "normal|money|auth",
+#      "status": "idea|draft|ready|building|blocked|review|revise|done|dropped",
+#      "repository": "owner/name", "spec": "markdown",
+#      "files": [{"id": "…", "name": "settings.html", "kind": "mockup|screenshot|note"}],
+#      "dependencies": [41], "pull_request": {"number": 7, "url": "…"} | null}
+#   files-post: multipart/form-data — "pages[]" (each page's HTML file),
+#     "screenshots[]" (PNG files named {page}-{state}-{width}.png), "note" (text).
+#     Sending again replaces the earlier set.
+#   pull-request: JSON {"number": 7, "url": "…", "session_url": "…"}
+#   blocked: JSON {"question": "…"}
+#   errors: JSON {"message": "…"}
+set -euo pipefail
+
+API_PREFIX="api/v1"
+# command        method  path (relative to $DONNA_URL/$API_PREFIX)
+ENDPOINTS="
+next             GET     code-tasks/next
+get              GET     code-tasks/{id}
+file-get         GET     code-tasks/{id}/files/{file}
+files-post       POST    code-tasks/{id}/files
+claim            POST    code-tasks/{id}/claim
+pull-request     POST    code-tasks/{id}/pull-request
+blocked          POST    code-tasks/{id}/blocked
+ready            POST    code-tasks/{id}/ready
+"
+
+die() { echo "donna: $*" >&2; exit 1; }
+
+if [[ "${1:-}" == "" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+
+command -v curl >/dev/null || die "curl is not installed"
+command -v jq >/dev/null || die "jq is not installed"
+[[ -n "${DONNA_URL:-}" ]] || die "DONNA_URL is not set — Donna's base URL, e.g. https://donna.example.com"
+
+endpoint() {   # endpoint <command> -> "METHOD path"
+  local line
+  line=$(awk -v c="$1" '$1 == c { print $2, $3 }' <<<"$ENDPOINTS")
+  [[ -n "$line" ]] || die "no endpoint for '$1'"
+  echo "$line"
+}
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+# request <command> <id> <file> <out> [curl args...]
+# Prints the body (or writes it to <out>) and exits by the status code.
+request() {
+  local cmd="$1" id="$2" file="$3" out="$4"; shift 4
+  local method path url status body="$TMP/body"
+  read -r method path <<<"$(endpoint "$cmd")"
+  path=${path//\{id\}/$id}
+  path=${path//\{file\}/$file}
+  url="${DONNA_URL%/}/$API_PREFIX/$path"
+  [[ -n "$out" ]] && body="$out"
+
+  # Headers go through a config file so the token never shows in `ps`.
+  local cfg="$TMP/curl.cfg"
+  : >"$cfg"
+  chmod 600 "$cfg"
+  echo 'header = "Accept: application/json"' >>"$cfg"
+  if [[ -n "${DONNA_TOKEN:-}" ]]; then
+    printf 'header = "Authorization: Bearer %s"\n' "$DONNA_TOKEN" >>"$cfg"
+  fi
+
+  if ! status=$(curl -sS -K "$cfg" -X "$method" -o "$body" -w '%{http_code}' "$@" "$url"); then
+    [[ -n "$out" ]] && rm -f "$out"
+    die "$method $path: request failed"
+  fi
+
+  case "$status" in
+    200|201|202)
+      [[ -z "$out" ]] && { cat "$body"; [[ -s "$body" ]] && echo; }
+      return 0 ;;
+    204)
+      [[ -n "$out" ]] && rm -f "$out"
+      exit 3 ;;
+  esac
+
+  local msg
+  msg=$(jq -r '.message // empty' "$body" 2>/dev/null || true)
+  [[ -n "$msg" ]] || msg=$(head -c 500 "$body" 2>/dev/null || true)
+  [[ -n "$out" ]] && rm -f "$out"
+  case "$status" in
+    409) echo "donna: $method $path: conflict (409): $msg" >&2; exit 4 ;;
+    403|422) echo "donna: $method $path: refused ($status): $msg" >&2; exit 5 ;;
+    *) die "$method $path: HTTP $status: $msg" ;;
+  esac
+}
+
+need_id() { [[ "${1:-}" =~ ^[0-9]+$ ]] || die "a numeric task id is required"; }
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  next)
+    request next "" "" "" ;;
+  get|claim|ready)
+    need_id "${1:-}"
+    request "$cmd" "$1" "" "" ;;
+  file-get)
+    need_id "${1:-}"
+    [[ -n "${2:-}" && -n "${3:-}" ]] || die "usage: donna file-get <id> <file-id> <out-path>"
+    [[ "$2" =~ ^[A-Za-z0-9._-]+$ ]] || die "file id must be letters, digits, '.', '_' or '-'"
+    request file-get "$1" "$2" "$3" ;;
+  files-post)
+    need_id "${1:-}"; id="$1"; shift
+    args=(); count=0
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --page|--screenshot|--note)
+          [[ -f "${2:-}" ]] || die "$1: no such file: ${2:-}"
+          case "$1" in
+            --page) args+=(-F "pages[]=@$2;type=text/html") ;;
+            --screenshot) args+=(-F "screenshots[]=@$2;type=image/png") ;;
+            --note) args+=(-F "note=<$2") ;;
+          esac
+          count=$((count + 1)); shift 2 ;;
+        *) die "files-post: unknown argument $1" ;;
+      esac
+    done
+    [[ $count -gt 0 ]] || die "files-post: nothing to send"
+    request files-post "$id" "" "" "${args[@]}" ;;
+  pull-request)
+    need_id "${1:-}"; id="$1"; shift
+    number="" url="" session=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --number) number="${2:-}"; shift 2 ;;
+        --url) url="${2:-}"; shift 2 ;;
+        --session-url) session="${2:-}"; shift 2 ;;
+        *) die "pull-request: unknown argument $1" ;;
+      esac
+    done
+    [[ "$number" =~ ^[0-9]+$ && -n "$url" ]] || die "usage: donna pull-request <id> --number N --url U [--session-url S]"
+    jq -n --argjson n "$number" --arg u "$url" --arg s "$session" \
+      '{number: $n, url: $u} + (if $s == "" then {} else {session_url: $s} end)' >"$TMP/req.json"
+    request pull-request "$id" "" "" -H "Content-Type: application/json" --data-binary "@$TMP/req.json" ;;
+  blocked)
+    need_id "${1:-}"; id="$1"; shift
+    [[ "${1:-}" == "--question" && -n "${2:-}" ]] || die "usage: donna blocked <id> --question Q"
+    jq -n --arg q "$2" '{question: $q}' >"$TMP/req.json"
+    request blocked "$id" "" "" -H "Content-Type: application/json" --data-binary "@$TMP/req.json" ;;
+  *)
+    die "unknown command '$cmd' (see: donna --help)" ;;
+esac
