@@ -116,7 +116,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/templates/issue.md` and
 
 For each issue, write the build-ready body: goal, behavior, scope in and out,
 checkable acceptance criteria, files likely touched, the tier with its reason
-(table in `templates/build.md` step 5), the Decisions table with what you chose while specifying,
+(table in `${CLAUDE_PLUGIN_ROOT}/templates/build.md` step 5), the Decisions table with what you chose while specifying,
 and assumptions. Run the template's own checks on it — nobody approves it.
 
 File them as the templates describe:
@@ -206,7 +206,8 @@ that can fail, Visual check, Docs and changelog) for this child, with:
 - **{number}** — the issue number;
 - **the decision record** — the issue's Decisions table, kept at
   `.orc/tmp/{number}-body.md` and written back to the issue;
-- **stop** — step 8.
+- **stop** — step 8;
+- **{base}** — as set in step 0.
 
 ### 5. Check, scaled to risk
 
@@ -219,7 +220,7 @@ go in the PR and, with a parent, in the summary comment.
 **Criteria first.** Go through the issue's acceptance criteria one by one and
 run each check: the command, the named test, or the behavior observed. Skip
 only what `CLAUDE.md` makes CI-only, and what can't run here (`not checked
-here`, as `templates/build.md` step 1 records it). Tick each box that holds and write the issue back. One that
+here`, as `${CLAUDE_PLUGIN_ROOT}/templates/build.md` steps 1 and 3 record it). Tick each box that holds and write the issue back. One that
 doesn't hold gets fixed; one that can't be met inside the agreed scope is a
 stop. No PR opens with an unmet criterion.
 
