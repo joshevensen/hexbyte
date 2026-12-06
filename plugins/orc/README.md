@@ -50,6 +50,7 @@ Requires the environment's network access to reach `github.com` **and `cli.githu
 | `/orc:ship [idea \| issue number \| parent issue number]` | The whole flow in one session: interview, issues, mockups, build, merge, report. Run it again on the same number to resume |
 | `/orc:idea "…"` | File an idea as one issue, without shipping it now. No questions, no research. `/orc:ship {number}` picks it up later |
 | `/orc:discuss [topic]` | Read-only mode — talk an idea through, or ask what a file, route or PR does; nothing changes until you say "green light" |
+| `/orc:mock-devices [focus]` | Builds a design canvas of the repo's app at four sizes (iPhone, iPad portrait, iPad landscape, MacBook) from its design source and real UI code; every board is playable. Nothing is committed |
 
 ### Code tasks specced in Donna
 

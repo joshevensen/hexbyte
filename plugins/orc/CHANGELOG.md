@@ -2,6 +2,14 @@
 
 Tracks the `orc` plugin's `version` in `.claude-plugin/plugin.json`. Bump that field with every change you want installed copies to receive — Claude Code caches plugins by version, so pushing commits alone does not update anyone already on a pinned version. Follow [semver](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [2.3.0]
+
+### Added
+- `/orc:mock-devices [focus]` builds a design canvas of the current repo's app
+  at four sizes (iPhone, iPad portrait, iPad landscape, MacBook), drawn from
+  the repo's design source and real UI code. Every board is playable. Nothing
+  is committed.
+
 ## [2.2.0]
 
 ### Added
