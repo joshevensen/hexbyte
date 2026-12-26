@@ -1,28 +1,10 @@
-# hexbyte-plugins
+# hexbyte
 
-A Claude Code plugin marketplace: `plugins/ink` (content publishing),
-`plugins/orc` (idea-to-merged-code automation) and `plugins/util` (utilities
-around orc). Skills, agents, and templates are plain markdown/YAML — there is
-no application code and no test framework.
+The Hexbyte Labs website: one static page in `public/`, plain HTML and CSS. See `README.md`.
+
+- Keep it free of a build step and dependencies. It will probably be replaced once the CMS exists.
+- The four brand colors spell "Hexbyte Labs" in ASCII (`486578 627974 65204C 616273`). Don't adjust them.
 
 ## Verification
 
-Structural lint over the `orc` and `util` plugins (frontmatter shape, agent,
-skill and `gh-rest` command references, `${CLAUDE_PLUGIN_ROOT}` paths, orphaned
-files, shared copies, version/changelog sync). Run before any PR that touches
-`plugins/**`:
-
-```
-python3 .github/scripts/lint-orc.py
-```
-
-Also run in CI on any PR touching `plugins/**` (`.github/workflows/lint-orc.yml`).
-
-## Focused Verification
-
-The lint already scopes itself to `plugins/**` and runs in well under a
-second — there is no narrower filter to apply. Run the same command:
-
-```
-python3 .github/scripts/lint-orc.py
-```
+There are no tests. Open the page at desktop and phone widths after a change.
