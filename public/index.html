@@ -1,79 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hexbyte Labs</title>
-  <meta name="description" content="Hexbyte Labs is the software company behind Fibermade and Novelize.">
-  <meta property="og:title" content="Hexbyte Labs">
-  <meta property="og:description" content="The software company behind Fibermade and Novelize.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://hexbytelabs.com/">
-  <meta name="theme-color" content="#486578">
-  <link rel="canonical" href="https://hexbytelabs.com/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <header>
-    <h1>
-      <span class="visually-hidden">Hexbyte Labs</span>
-      <span class="name" aria-hidden="true">
-        <span class="color">
-          <span class="byte"><b>H</b><i>48</i></span>
-          <span class="byte"><b>e</b><i>65</i></span>
-          <span class="byte"><b>x</b><i>78</i></span>
-        </span>
-        <span class="color">
-          <span class="byte"><b>b</b><i>62</i></span>
-          <span class="byte"><b>y</b><i>79</i></span>
-          <span class="byte"><b>t</b><i>74</i></span>
-        </span>
-        <span class="color">
-          <span class="byte"><b>e</b><i>65</i></span>
-          <span class="byte"><b>&nbsp;</b><i>20</i></span>
-          <span class="byte"><b>L</b><i>4C</i></span>
-        </span>
-        <span class="color">
-          <span class="byte"><b>a</b><i>61</i></span>
-          <span class="byte"><b>b</b><i>62</i></span>
-          <span class="byte"><b>s</b><i>73</i></span>
-        </span>
-      </span>
-    </h1>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hexbyte: software that needs to be built</title>
+    <meta
+      name="description"
+      content="Hexbyte is a small software studio. We design, build and run our own products because we think they should exist."
+    />
+    <link rel="canonical" href="https://hexbytelabs.com/" />
+    <meta property="og:title" content="Hexbyte: software that needs to be built" />
+    <meta
+      property="og:description"
+      content="Hexbyte is a small software studio. We design, build and run our own products because we think they should exist."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hexbytelabs.com/" />
+    <meta property="og:image" content="https://hexbytelabs.com/images/share.png" />
+    <meta name="theme-color" content="#1d2a37" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/site.css" />
 
-  <main>
-    <section class="intro">
-      <p class="lead">Hexbyte Labs makes software for yarn dyers and novelists.</p>
-      <p>The colors above are the company name. Written in hexadecimal, its twelve characters make exactly four web colors.</p>
-    </section>
-
-    <section class="products" aria-labelledby="products">
-      <h2 id="products">Products</h2>
-      <article>
-        <img src="/images/fibermade-icon.png" alt="" width="72" height="72">
+    <script type="module" src="/process.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav aria-label="Main">
+        <a class="home" href="/" aria-label="Hexbyte home"
+          ><img class="wm" src="/logo/wordmark-on-slate.svg" alt="Hexbyte" /></a
+        ><a href="/#work">Work</a><a href="/about/">About</a><a class="btn" href="/#hello">Say hello</a>
+      </nav>
+      <div class="say">
         <div>
-          <h3><a href="https://fibermade.app">Fibermade</a></h3>
-          <p>A commerce platform for hand dyers, with small-batch inventory, wholesale to yarn shops and show sales in one place. Coming soon.</p>
+          <h1>Software that needs to be built.</h1>
+          <p>
+            Hexbyte is a small software studio. We design, build and run our own products because we think they should
+            exist.
+          </p>
+          <a class="btn" href="/#work">See the work</a>
         </div>
-      </article>
-      <article>
-        <img src="/images/novelize-icon.png" alt="" width="72" height="72">
-        <div>
-          <h3><a href="https://getnovelize.com">Novelize</a></h3>
-          <p>A writing app for novelists and fanfiction writers, with chapters and scenes alongside notebooks for characters and locations. Live since 2016.</p>
-        </div>
-      </article>
-    </section>
-  </main>
+        <div class="show" aria-hidden="true">
+          <div class="win app">
+            <div class="bar"><i></i><i></i><i></i><span>A shop running on Fibermade</span></div>
+            <img src="/images/fibermade-storefront.jpg" alt="" />
+          </div>
+          <div class="win code">
+            <div class="bar"><span style="margin: 0">OrderController.php</span></div>
+            <pre><u>public function</u> store(OrderRequest $request)
+{
+    $order = $request-><u>createOrder</u>();
+    $order-><u>reserveInventory</u>();
 
-  <footer>
-    <div>
-      <h2>Who runs it</h2>
-      <p>Josh Evensen owns Hexbyte Labs and has been building for the web since 2013. To get in touch, use the contact form at <a href="https://joshevensen.com">joshevensen.com</a>.</p>
-    </div>
-  </footer>
-</body>
+    <u>return</u> to_route(<b>'orders.show'</b>, $order);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="w" id="work">
+        <div class="intro">
+          <h2>The work</h2>
+          <p>Two products of our own. We design, build and run them, and answer the support email.</p>
+        </div>
+        <div class="prod">
+          <article>
+            <a
+              href="/work/fibermade/"
+              tabindex="-1"
+              aria-hidden="true"
+              class="win"
+              style="display: block; margin-bottom: 28px"
+              ><div class="bar"><i></i><i></i><i></i><span>fibermade.app</span></div>
+              <img src="/images/fibermade-site.jpg" alt=""
+            /></a>
+            <h3><a href="/work/fibermade/">Fibermade</a></h3>
+            <p>Commerce for hand dyers. Storefronts, small-batch inventory, wholesale and show sales in one place.</p>
+            <p class="state">Launching soon. <a href="/work/fibermade/">Read the case study</a></p>
+          </article>
+          <article>
+            <a
+              href="/work/novelize/"
+              tabindex="-1"
+              aria-hidden="true"
+              class="win"
+              style="display: block; margin-bottom: 28px"
+              ><div class="bar"><i></i><i></i><i></i><span>getnovelize.com</span></div>
+              <img src="/images/novelize-site.jpg" alt=""
+            /></a>
+            <h3><a href="/work/novelize/">Novelize</a></h3>
+            <p>
+              A writing app for novelists. Outline, write and organize a book, with notebooks for characters and places.
+            </p>
+            <p class="state">Live since 2016. <a href="/work/novelize/">Read the case study</a></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="w proc" id="process">
+        <div class="top">
+          <h2>How we build software</h2>
+          <p>Every product takes the same path, from a problem that bothers us to something people can use.</p>
+        </div>
+        <ol id="steps">
+          <svg aria-hidden="true">
+            <path id="base" stroke="#dfe8ef" />
+            <path id="fill" stroke="#ff6a1f" pathLength="1" stroke-dasharray="1 2" />
+          </svg>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>1</b></span
+              >Start with the problem
+            </h3>
+            <p>Something bothers us, or someone we know, often enough to be worth fixing properly.</p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>2</b></span
+              >Study what exists
+            </h3>
+            <p>We use the current options and write down what they get right, and what we think they get wrong.</p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>3</b></span
+              >Design with Claude
+            </h3>
+            <p>
+              Claude drafts the first version of the interface. Then we go back and forth, many times, until it makes
+              sense.
+            </p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>4</b></span
+              >Name it and finish it
+            </h3>
+            <p>
+              It gets a name and a full brand sheet, and every screen reaches a finished state before the real building
+              starts.
+            </p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>5</b></span
+              >Build it properly
+            </h3>
+            <p>
+              Proven patterns, automated tests and strict rules that Claude has to follow. Fast is only useful if it
+              holds up.
+            </p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>6</b></span
+              >Tell people
+            </h3>
+            <p>The website goes live while the app is still being built, so the people it is for can find it early.</p>
+          </li>
+          <li>
+            <h3>
+              <span class="n"
+                ><svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 0 46 13V39L23 52 0 39V13Z" /></svg
+                ><b>7</b></span
+              >Test and launch
+            </h3>
+            <p>We finish it, test it, and open the doors. Then we keep looking after it.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="how">
+        <div class="w">
+          <p class="big">Hexbyte is one senior engineer, Josh Evensen, working with Claude.</p>
+          <p class="morel"><a href="/about/">Read our story</a></p>
+        </div>
+      </section>
+
+      <section class="start" id="hello">
+        <div class="w">
+          <div>
+            <h2>Say hello</h2>
+            <p>
+              We don't take on client projects, but we like hearing from people who use what we make or are building
+              something similar.
+            </p>
+          </div>
+          <a class="btn" href="https://joshevensen.com">Get in touch</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        <img class="wm" src="/logo/wordmark-on-slate.svg" alt="Hexbyte" /><a href="https://github.com/joshevensen"
+          >GitHub</a
+        ><a href="https://joshevensen.com">Josh Evensen</a><span>Hexbyte Labs</span>
+      </div>
+    </footer>
+  </body>
 </html>
