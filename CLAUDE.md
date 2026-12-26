@@ -1,28 +1,13 @@
-# hexbyte-plugins
+# hexbyte
 
-A Claude Code plugin marketplace: `plugins/ink` (content publishing),
-`plugins/orc` (idea-to-merged-code automation) and `plugins/util` (utilities
-around orc). Skills, agents, and templates are plain markdown/YAML — there is
-no application code and no test framework.
+The Hexbyte Labs website: static pages in `public/`, plain HTML, CSS and JavaScript. See `README.md`.
+
+- Keep it free of a build step and dependencies. It will probably be replaced once the CMS exists.
+- The header and footer are repeated in every page. Change them in all of them.
+- The site is a portfolio. It doesn't offer client work, and it never shows private business numbers such as revenue or subscriber counts.
+- The brand is settled: the colors, logo and typefaces are on the About page. Only the x in the wordmark is orange, and text on orange is ink, not white.
+- Case studies use the product's own colors and typefaces, not Hexbyte's.
 
 ## Verification
 
-Structural lint over the `orc` and `util` plugins (frontmatter shape, agent,
-skill and `gh-rest` command references, `${CLAUDE_PLUGIN_ROOT}` paths, orphaned
-files, shared copies, version/changelog sync). Run before any PR that touches
-`plugins/**`:
-
-```
-python3 .github/scripts/lint-orc.py
-```
-
-Also run in CI on any PR touching `plugins/**` (`.github/workflows/lint-orc.yml`).
-
-## Focused Verification
-
-The lint already scopes itself to `plugins/**` and runs in well under a
-second — there is no narrower filter to apply. Run the same command:
-
-```
-python3 .github/scripts/lint-orc.py
-```
+There are no tests. After a change, open the changed pages at desktop and phone widths and check that nothing scrolls sideways.

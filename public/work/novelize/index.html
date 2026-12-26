@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Novelize, a Hexbyte case study</title>
+    <meta
+      name="description"
+      content="Why we built a writing app for novelists, how it works, the decisions behind it and its brand sheet."
+    />
+    <link rel="canonical" href="https://hexbytelabs.com/work/novelize/" />
+    <meta property="og:title" content="Novelize, a Hexbyte case study" />
+    <meta
+      property="og:description"
+      content="Why we built a writing app for novelists, how it works, the decisions behind it and its brand sheet."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hexbytelabs.com/work/novelize/" />
+    <meta property="og:image" content="https://hexbytelabs.com/images/share.png" />
+    <meta name="theme-color" content="#1d2a37" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/site.css" />
+
+    <script type="module" src="/copy.js"></script>
+  </head>
+  <body>
+    <div class="case nov">
+      <div class="slim">
+        <nav aria-label="Main">
+          <a class="home" href="/" aria-label="Hexbyte home"
+            ><img class="wm" src="/logo/wordmark-on-slate.svg" alt="Hexbyte" /></a
+          ><a href="/#work" aria-current="true">Work</a><a href="/about/">About</a
+          ><a class="btn" href="/#hello">Say hello</a>
+        </nav>
+      </div>
+      <main class="fm">
+        <header class="chead">
+          <div class="in">
+            <div>
+              <img class="logo" src="/images/novelize-logo.png" alt="Novelize" />
+              <h1>A calmer place to write a novel</h1>
+            </div>
+            <p class="sum">
+              Novelize keeps the manuscript, the outline and everything you know about your characters in one place. It
+              has been online since 2016 and we still work on it.
+            </p>
+            <img
+              class="pic"
+              src="/images/novelize-write.jpg"
+              alt="Write mode in Novelize, with a chapter on the page and the list of chapters and scenes beside it"
+            />
+          </div>
+        </header>
+        <section class="facts" aria-label="Facts">
+          <dl>
+            <div>
+              <dt>Kind</dt>
+              <dd>Software as a service</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>Live since 2016</dd>
+            </div>
+            <div>
+              <dt>Made for</dt>
+              <dd>Novelists, hobby writers and fanfiction authors</dd>
+            </div>
+            <div>
+              <dt>Site</dt>
+              <dd><a href="https://getnovelize.com">getnovelize.com</a></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="w">
+          <div class="intro" style="margin-bottom: 0">
+            <h2>A novel doesn't fit in one document</h2>
+            <p>
+              We were tired of juggling sticky notes, scattered docs and tools that weren't built for novelists. So we
+              built the writing space we wanted for ourselves.
+            </p>
+          </div>
+          <div class="fifty">
+            <figure>
+              <div class="desk" aria-hidden="true">
+                <span class="doc">Chapter 7 final (2).docx</span><span class="note">Are her eyes blue or green?</span
+                ><span class="doc">Timeline.xlsx</span><span class="note">Move the storm earlier</span
+                ><span class="doc">Characters old.docx</span>
+              </div>
+              <figcaption>
+                <b>Before</b>The story in one file, and everything you need to remember about it somewhere else.
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="book" aria-hidden="true">
+                <div>
+                  <b>Chapter 7</b><span>The harbor</span><span class="on">The storm</span><span>What Jane saw</span>
+                </div>
+                <div>
+                  <b>Characters</b><span>Jane Doe</span><small>Engineer. Blue eyes.</small><span>John Smith</span
+                  ><small>The captain.</small>
+                </div>
+              </div>
+              <figcaption><b>In Novelize</b>Chapters and scenes, with the notebook open beside the page.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="w" style="padding-top: 0">
+          <h2>What it does</h2>
+          <div class="feat">
+            <div class="win">
+              <div class="bar"><i></i><i></i><i></i><span>Write</span></div>
+              <img
+                src="/images/novelize-notebook.jpg"
+                alt="A chapter in Write mode with the notebook's character list open beside it"
+              />
+            </div>
+            <div>
+              <h3>The notebook stays beside the page</h3>
+              <p>
+                Characters, locations, groups, events, items and notes sit in a panel next to the scene, so checking a
+                detail doesn't mean leaving the sentence.
+              </p>
+            </div>
+            <div>
+              <h3>Moving a chapter isn't cut and paste</h3>
+              <p>Organize mode shows the book as chapters and scenes. Move one and the manuscript follows.</p>
+            </div>
+            <div class="win flip">
+              <div class="bar"><i></i><i></i><i></i><span>Organize</span></div>
+              <img
+                src="/images/novelize-organize.jpg"
+                alt="Organize mode, listing chapters and their scenes with controls to move them"
+              />
+            </div>
+            <div class="win">
+              <div class="bar"><i></i><i></i><i></i><span>Dark mode</span></div>
+              <img src="/images/novelize-dark.jpg" alt="Novelize in dark mode" />
+            </div>
+            <div>
+              <h3>Quiet when you need it to be</h3>
+              <p>
+                Hide the panel, go full screen or turn the lights down. Word counts keep track of progress without
+                getting in the way.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dec">
+          <div class="w">
+            <h2>Three decisions that shaped it</h2>
+            <ol>
+              <li>
+                <h3>A book is made of scenes</h3>
+                <p>
+                  Writers rarely work from first page to last. Scenes can be written in any order and put in place
+                  later.
+                </p>
+              </li>
+              <li>
+                <h3>One job at a time</h3>
+                <p>Outline, Write and Organize are separate modes, so each screen only has the tools that job needs.</p>
+              </li>
+              <li>
+                <h3>The words belong to the writer</h3>
+                <p>
+                  Work saves by itself, older versions of a scene can be brought back, and the whole book exports to
+                  Word.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="w bs">
+          <div class="intro" style="margin-bottom: 0">
+            <h2>Brand sheet</h2>
+            <p>It should feel like a printed book: ink on parchment, with one warm color.</p>
+          </div>
+          <div class="logos">
+            <div style="background: var(--ch)">
+              <img src="/images/novelize-logo.png" alt="Novelize logo on parchment" width="380" />
+            </div>
+            <div style="background: #fff; box-shadow: inset 0 0 0 1px #e0ddd3">
+              <img src="/images/novelize-icon.png" alt="Novelize icon" width="110" />
+            </div>
+            <div style="background: var(--st)">
+              <img src="/images/novelize-icon-white.png" alt="Novelize icon in white on slate" width="110" />
+            </div>
+          </div>
+          <div class="pal">
+            <button data-c="#dc5b21" style="background: #dc5b21; color: #fff">Orange<small>#dc5b21</small></button>
+            <button data-c="#ebe9e2" style="background: #ebe9e2">Parchment<small>#ebe9e2</small></button>
+            <button data-c="#263238" style="background: #263238; color: #fff">Slate<small>#263238</small></button>
+            <button data-c="#8e3816" style="background: #8e3816; color: #fff">Deep<small>#8e3816</small></button>
+            <button data-c="#ffb388" style="background: #ffb388">Soft<small>#ffb388</small></button>
+          </div>
+          <p style="margin-top: 12px">Tap a color to copy it.</p>
+          <div class="ty">
+            <div>
+              <p class="aa" aria-hidden="true">Aa</p>
+              <h3>Lora</h3>
+              <p style="margin-top: 8px">Headings. A serif with a literary voice, because this is a place for books.</p>
+            </div>
+            <div class="vo">
+              <p class="aa" aria-hidden="true">Aa</p>
+              <h3>Inter</h3>
+              <p style="margin-top: 8px">
+                Everything else. Clear, legible and easy to ignore. Labels are in sentence case, and emphasis is
+                <em>italic</em>, the way a book does it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="w under" style="padding-top: 0">
+          <h2>Under the hood</h2>
+          <ul>
+            <li><b>App</b>Laravel and Vue</li>
+            <li><b>Background jobs</b>Laravel Horizon</li>
+            <li><b>Hosting</b>DigitalOcean, managed with Laravel Forge</li>
+            <li><b>Deploys</b>Envoyer</li>
+            <li><b>Monitoring</b>Sentry</li>
+          </ul>
+        </section>
+      </main>
+      <div class="next">
+        <a href="/work/fibermade/"><span>Next</span><b>Fibermade</b></a>
+      </div>
+    </div>
+    <footer>
+      <div>
+        <img class="wm" src="/logo/wordmark-on-slate.svg" alt="Hexbyte" /><a href="https://github.com/joshevensen"
+          >GitHub</a
+        ><a href="https://joshevensen.com">Josh Evensen</a><span>Hexbyte Labs</span>
+      </div>
+    </footer>
+  </body>
+</html>
