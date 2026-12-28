@@ -904,7 +904,7 @@ footer div {
   font-size: 16px;
 }
 footer .wm {
-  width: 104px;
+  width: 120px;
   color: #fff;
   margin-right: auto;
 }
@@ -916,12 +916,12 @@ footer .wm {
 }
 @media (max-width: 860px) {
   nav {
-    gap: 16px;
+    gap: clamp(10px, 4vw, 16px);
     padding-top: 18px;
     padding-bottom: 18px;
   }
   nav .home {
-    flex: 0 1 112px;
+    flex: 0 0 112px;
   }
   nav a:not(.btn) {
     font-size: 16px;
